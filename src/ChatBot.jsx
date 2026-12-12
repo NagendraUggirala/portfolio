@@ -1,13 +1,23 @@
 import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { EASE_OUT } from "./components/MotionPrimitives";
 
 const QUICK_CARDS = [
   {
     id: "work",
     icon: "💼",
-    title: "Current Work",
-    prompt: "Where are you currently working?",
+    title: "Latest Experience",
+    prompt: "Tell me about your recent work experience.",
     reply:
-      "I am currently working as an Associate Software Engineer at Levitica Technologies Pvt Ltd in Hyderabad.",
+      "I worked for 2.3 months at ZSOFT TECHNOLOGY SERVICES PRIVATE LIMITED as a Full Stack Developer and Digital Marketing Specialist — building web features and APIs while planning and optimizing Meta Ads lead generation campaigns.",
+  },
+  {
+    id: "meta-ads",
+    icon: "📈",
+    title: "Meta Ads Case Studies",
+    prompt: "Tell me about your Meta Ads lead generation campaigns.",
+    reply:
+      "I managed Meta (Facebook & Instagram) lead generation campaigns for two SaaS products: Bulk Chat Support and AI Call Agents, testing video, image, and carousel creatives and optimizing audiences, CPL, and landing flows.",
   },
   {
     id: "hms",
@@ -17,27 +27,25 @@ const QUICK_CARDS = [
     reply:
       "The HMS project is a cross-platform hospital management solution with role-based dashboards, appointment flow, and AI-supported patient workflows.",
   },
-  {
-    id: "recruiter",
-    icon: "🤖",
-    title: "AI Recruiter",
-    prompt: "Tell me about your AI Recruiter project.",
-    reply:
-      "The AI Recruiter project is a SaaS hiring platform with secure role-based access, candidate screening workflows, and reusable React components.",
-  },
 ];
 
 function getBotReply(message) {
   const text = message.toLowerCase();
 
   if (text.includes("hi") || text.includes("hello") || text.includes("hey")) {
-    return "Hello. I can help you explore this portfolio. Ask about skills, projects, experience, education, or contact details.";
+    return "Hello! Ask me about Nagendra's full-stack development work, Meta Ads case studies, projects, skills, education, or contact details.";
   }
   if (text.includes("name")) {
-    return "This portfolio belongs to Nagendra Uggirala, a Frontend Developer focused on React and scalable UI systems.";
+    return "This portfolio belongs to Nagendra Uggirala, a Full Stack Developer and Digital Marketing Specialist (Meta Ads).";
+  }
+  if (text.includes("meta") || text.includes("ads") || text.includes("marketing") || text.includes("case") || text.includes("bulk chat") || text.includes("call agent")) {
+    return "Check the Meta Ads Lead Generation section for two SaaS case studies: Bulk Chat Support and AI Call Agents — covering campaign setup, creative/audience testing, metrics, and a side-by-side CPL & CPM comparison.";
+  }
+  if (text.includes("zsoft") || text.includes("experience") || text.includes("work")) {
+    return "At ZSOFT TECHNOLOGY SERVICES PRIVATE LIMITED (2.3 months), I worked as a Full Stack Developer and Digital Marketing Specialist. Earlier, I completed a Frontend Developer Internship at VeriTech Software IT Services.";
   }
   if (text.includes("project")) {
-    return "You can check my Featured Projects section for frontend, full-stack, and AI-integrated work.";
+    return "You can check the Selected Projects section for React, FastAPI, full-stack, and AI-integrated SaaS projects.";
   }
   if (text.includes("hms") || text.includes("hospital")) {
     return "The HMS project is a cross-platform hospital management app with role-based modules, scheduling, and AI-assisted workflows.";
@@ -46,43 +54,40 @@ function getBotReply(message) {
     return "The AI Recruiter platform focuses on streamlined hiring workflows, role-based access control, and smart candidate evaluation support.";
   }
   if (text.includes("skill") || text.includes("tech")) {
-    return "My core stack includes React.js, JavaScript, Tailwind CSS, Redux, FastAPI, and REST API integration.";
+    return "My core stack includes React.js, JavaScript, FastAPI, REST APIs, PostgreSQL, and Meta Ads Manager for SaaS lead generation.";
   }
   if (text.includes("react")) {
-    return "I work extensively with React.js for reusable component architecture, performance-focused rendering, and scalable frontend development.";
+    return "I work extensively with React.js for reusable component architecture, responsive interfaces, and scalable full-stack web applications.";
   }
   if (text.includes("backend") || text.includes("fastapi") || text.includes("api")) {
-    return "I am expanding into backend engineering with FastAPI and API design, including authentication and integration with frontend workflows.";
+    return "I build and integrate backend APIs with FastAPI, PostgreSQL, and JWT authentication.";
   }
   if (text.includes("ai")) {
-    return "I am actively integrating AI-driven features into web products, including workflow automation and smart data interactions.";
+    return "I integrate AI-driven features into web products, including OpenAI-powered workflows and SaaS automation.";
   }
   if (text.includes("education") || text.includes("college") || text.includes("degree")) {
-    return "I completed a B.Tech in Electrical and Electronics Engineering and also hold a Diploma, SSC, and a Full Stack Development program certification.";
+    return "I hold a B.Tech in Electrical and Electronics Engineering from GIET Engineering College and a Diploma in EEE.";
   }
   if (text.includes("certificate") || text.includes("certification")) {
-    return "Certifications include the Full Stack Development Program through NxtWave, along with hands-on project implementation.";
-  }
-  if (text.includes("experience") || text.includes("work")) {
-    return "I am currently working as an Associate Software Engineer and have internship experience in frontend development.";
+    return "Certifications include NxtWave CCBP 4.0 modules across React.js, Node.js, Python, Git, and HTML/CSS.";
   }
   if (text.includes("intern") || text.includes("internship")) {
-    return "I completed internships at VeriTech Software IT Services and Aurobindo Pharma, gaining real-world delivery, collaboration, and process improvement experience.";
+    return "I completed a Frontend Developer Internship at VeriTech Software IT Services in Pune, building responsive React.js UIs and integrating REST APIs.";
   }
   if (text.includes("location") || text.includes("where")) {
     return "I am based in Hyderabad, Telangana, India.";
   }
   if (text.includes("resume") || text.includes("cv")) {
-    return "You can request my resume through the Contact section, and I will share the latest version.";
+    return "You can request my latest resume through the Contact section, and I will share it promptly.";
   }
   if (text.includes("contact") || text.includes("hire")) {
     return "You can reach me from the Contact section or email me at nagendrauggirala@gmail.com.";
   }
   if (text.includes("thanks") || text.includes("thank you")) {
-    return "You are welcome. Happy to help. Let me know if you want project-wise details.";
+    return "You are welcome! Let me know if you want details on any project or campaign.";
   }
 
-  return "I can answer questions about skills, projects, experience, education, certifications, and contact details. Try asking: 'What is your React experience?'";
+  return "I can answer questions about Full Stack projects, Meta Ads case studies, experience at ZSOFT, skills, education, and contact details.";
 }
 
 export default function ChatBot() {
@@ -92,10 +97,11 @@ export default function ChatBot() {
     {
       id: 1,
       sender: "bot",
-      text: "Hi, I am Nagendra's assistant. Ask me about projects, skills, experience, education, or how to get in touch.",
+      text: "Hi! I am Nagendra's portfolio assistant. Ask me about Full Stack work, Meta Ads case studies, projects, or how to get in touch.",
     },
   ]);
   const messagesEndRef = useRef(null);
+  const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -121,7 +127,7 @@ export default function ChatBot() {
         text: getBotReply(text),
       };
       setMessages((prev) => [...prev, botMessage]);
-    }, 450);
+    }, 350);
   }
 
   function handleQuickCardClick(card) {
@@ -140,54 +146,87 @@ export default function ChatBot() {
 
   return (
     <div className="cb-wrap">
-      {isOpen ? (
-        <div className="cb-panel" role="dialog" aria-label="Portfolio assistant">
-          <div className="cb-head">
-            <div>
-              <div className="cb-title">Portfolio Assistant</div>
-              <div className="cb-sub">Online now</div>
-            </div>
-            <button className="cb-close" type="button" onClick={() => setIsOpen(false)} aria-label="Close chat">
-              x
-            </button>
-          </div>
-
-          <div className="cb-body">
-            <div className="cb-cards">
-              {QUICK_CARDS.map((card) => (
-                <button key={card.id} type="button" className="cb-card" onClick={() => handleQuickCardClick(card)}>
-                  <span className="cb-card-icon">{card.icon}</span>
-                  <span className="cb-card-text">{card.title}</span>
-                </button>
-              ))}
-            </div>
-            {messages.map((msg) => (
-              <div key={msg.id} className={`cb-msg ${msg.sender === "user" ? "cb-user" : "cb-bot"}`}>
-                {msg.text}
+      <AnimatePresence>
+        {isOpen ? (
+          <motion.div
+            className="cb-panel"
+            role="dialog"
+            aria-label="Portfolio assistant"
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 12, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={shouldReduceMotion ? undefined : { opacity: 0, y: 10, scale: 0.97 }}
+            transition={{ duration: 0.22, ease: EASE_OUT }}
+          >
+            <div className="cb-head">
+              <div>
+                <div className="cb-title">Portfolio Assistant</div>
+                <div className="cb-sub">Online now</div>
               </div>
-            ))}
-            <div ref={messagesEndRef} />
-          </div>
+              <button
+                className="cb-close"
+                type="button"
+                onClick={() => setIsOpen(false)}
+                aria-label="Close chat"
+              >
+                ✕
+              </button>
+            </div>
 
-          <form className="cb-form" onSubmit={sendMessage}>
-            <input
-              className="cb-input"
-              type="text"
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              placeholder="Type your message..."
-              aria-label="Type your message"
-            />
-            <button className="cb-send" type="submit">
-              Send
-            </button>
-          </form>
-        </div>
-      ) : null}
+            <div className="cb-body">
+              <div className="cb-cards">
+                {QUICK_CARDS.map((card) => (
+                  <button
+                    key={card.id}
+                    type="button"
+                    className="cb-card"
+                    onClick={() => handleQuickCardClick(card)}
+                  >
+                    <span className="cb-card-icon" aria-hidden="true">
+                      {card.icon}
+                    </span>
+                    <span className="cb-card-text">{card.title}</span>
+                  </button>
+                ))}
+              </div>
+              {messages.map((msg) => (
+                <div
+                  key={msg.id}
+                  className={`cb-msg ${msg.sender === "user" ? "cb-user" : "cb-bot"}`}
+                >
+                  {msg.text}
+                </div>
+              ))}
+              <div ref={messagesEndRef} />
+            </div>
 
-      <button className="cb-toggle" type="button" onClick={() => setIsOpen((prev) => !prev)} aria-label="Open chat">
-        Chat
-      </button>
+            <form className="cb-form" onSubmit={sendMessage}>
+              <input
+                className="cb-input"
+                type="text"
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                placeholder="Type your message..."
+                aria-label="Type your message"
+              />
+              <button className="cb-send" type="submit">
+                Send
+              </button>
+            </form>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+
+      <motion.button
+        className="cb-toggle"
+        type="button"
+        onClick={() => setIsOpen((prev) => !prev)}
+        aria-label={isOpen ? "Close chat" : "Open chat"}
+        aria-expanded={isOpen}
+        whileHover={shouldReduceMotion ? undefined : { y: -2 }}
+        whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
+      >
+        {isOpen ? "Close" : "Chat"}
+      </motion.button>
     </div>
   );
 }

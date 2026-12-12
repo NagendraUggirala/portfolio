@@ -1,71 +1,80 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { EASE_OUT } from "./components/MotionPrimitives";
 
-const HOME_CARDS = [
+const SPOTLIGHT_CARDS = [
   {
-    id: "work",
-    icon: "work",
-    title: "Current Role",
-    text: "Associate Software Engineer at Levitica Technologies Pvt Ltd, Hyderabad.",
-    image: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&q=80",
+    id: "zsoft-role",
+    title: "Recent Role · 2.3 months",
+    text: "Full Stack Developer & Digital Marketing Specialist at ZSOFT TECHNOLOGY SERVICES PRIVATE LIMITED.",
     href: "#experience",
   },
-
+  {
+    id: "meta-ads",
+    title: "Meta Ads Case Studies",
+    text: "Lead generation campaigns for Bulk Chat Support & AI Call Agents.",
+    href: "#case-studies",
+  },
 ];
 
-function renderCardIcon(type) {
-  if (type === "work") {
-    return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-        <rect x="3" y="7" width="18" height="12" rx="2" />
-        <path d="M9 7V5a3 3 0 0 1 6 0v2" />
-        <path d="M3 12h18" />
-      </svg>
-    );
-  }
-  if (type === "mobile") {
-    return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-        <rect x="7" y="2.5" width="10" height="19" rx="2.2" />
-        <circle cx="12" cy="18.2" r="0.8" fill="currentColor" stroke="none" />
-      </svg>
-    );
-  }
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-      <path d="M12 4a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" />
-      <path d="M19 13a7 7 0 1 1-14 0" />
-      <path d="M4.5 16.5c1.7 1.8 4.2 3 7.5 3s5.8-1.2 7.5-3" />
-    </svg>
-  );
-}
-
-export default function HomePopupCards() {
+export default function HomePopupCards({ onNavigate }) {
   const [isOpen, setIsOpen] = useState(true);
+  const shouldReduceMotion = useReducedMotion();
 
-  function closePopup() {
-    setIsOpen(false);
-  }
-
-  if (!isOpen) return null;
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    function handleKey(e) {
+      if (e.key === "Escape") setIsOpen(false);
+    }
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [isOpen]);
 
   return (
-    <div className="hp-overlay" role="dialog" aria-label="Home highlights popup">
-      <div className="hp-modal">
-        <button className="hp-close" type="button" onClick={closePopup} aria-label="Close popup">
-          x
-        </button>
-
-        <div className="hp-grid">
-          {HOME_CARDS.map((card) => (
-            <div key={card.id} className="hp-card">
-              <img className="hp-card-img" src={card.image} alt={card.title} loading="lazy" />
-              <div className="hp-icon">{renderCardIcon(card.icon)}</div>
-              <div className="hp-card-title">{card.title}</div>
-              <div className="hp-card-text">{card.text}</div>
+    <AnimatePresence>
+      {isOpen ? (
+        <motion.aside
+          className="hp-spotlight"
+          aria-label="Portfolio highlights"
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={shouldReduceMotion ? undefined : { opacity: 0, y: 12 }}
+          transition={{ duration: 0.35, delay: 0.55, ease: EASE_OUT }}
+        >
+          <div className="hp-head">
+            <div>
+              <div className="hp-title">Highlights</div>
+              <div className="hp-sub">Full Stack + Meta Ads</div>
             </div>
-          ))}
-        </div>
-      </div>
-    </div>
+            <button
+              className="hp-close-btn"
+              type="button"
+              onClick={() => setIsOpen(false)}
+              aria-label="Dismiss highlights"
+            >
+              ✕
+            </button>
+          </div>
+
+          <div className="hp-spotlight-list">
+            {SPOTLIGHT_CARDS.map((card) => (
+              <a
+                key={card.id}
+                href={card.href}
+                className="hp-card"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setIsOpen(false);
+                  onNavigate?.(card.href);
+                }}
+              >
+                <div className="hp-card-title">{card.title}</div>
+                <div className="hp-card-text">{card.text}</div>
+              </a>
+            ))}
+          </div>
+        </motion.aside>
+      ) : null}
+    </AnimatePresence>
   );
 }
