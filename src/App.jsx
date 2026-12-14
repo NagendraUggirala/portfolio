@@ -1,6 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import Lenis from "lenis";
 import { MotionConfig } from "framer-motion";
+import "./App.css";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import PageIntro from "./components/PageIntro";
